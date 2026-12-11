@@ -1,13 +1,18 @@
-const CACHE_NAME="macroservice-v5.12.2";
+const CACHE_NAME="macroservice-v5.15";
 const ASSETS=[
   "./",
   "./index.html",
-  "./styles.css?v=5.12.2",
-  "./integrations.js?v=5.12.2",
-  "./catalog.js?v=5.12.2",
-  "./procedures.js?v=5.12.2",
-  "./relatorio-os.js?v=5.12.2",
-  "./app.js?v=5.12.2",
+  "./styles.css?v=5.15",
+  "./integrations.js?v=5.15",
+  "./catalog.js?v=5.15",
+  "./procedures.js?v=5.15",
+  "./relatorio-os.js?v=5.15",
+  "./orcamento-assistente.js?v=5.15",
+  "./tabela-precos.js?v=5.15",
+  "./vendor/qrcode.js?v=5.15",
+  "./planilha-precos.js?v=5.15",
+  "./nota-servico.js?v=5.15",
+  "./app.js?v=5.15",
   "./logo.png",
   "./icon-192.png",
   "./icon-512.png",
@@ -30,7 +35,7 @@ self.addEventListener("activate",event=>{
 });
 
 self.addEventListener("fetch",event=>{
-  if(event.request.method!=="GET")return;
+  if(event.request.method!=="GET" || new URL(event.request.url).pathname.startsWith("/rest/v1/"))return;
   event.respondWith(
     fetch(event.request, event.request.mode === "navigate" ? {cache: "no-cache"} : undefined)
       .then(response=>{

@@ -86,3 +86,61 @@
 .assistant-card strong { font-size: 1.12rem; }
 .assistant-card small { margin-top: 3px; color: #b8c9d6; font-size: .9rem; font-weight: 500; }
 .assistant-card .menu-icon { color: #ff9c48; }
+
+.quote-choice {display:grid;gap:6px;overflow-wrap:anywhere}
+.quote-choice label {display:flex;align-items:center;gap:8px}
+.form-grid .quote-choice input[type=checkbox] {width:1.15rem;height:1.15rem;flex:none;accent-color:#ff7500}
+.quote-choice a {color:#49bfff;text-decoration:underline}
+
+#painelPrecos [hidden],#simuladorPreco [hidden],#formPreco [hidden]{display:none!important}
+.item-tabela{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;color:inherit;cursor:pointer}
+.item-tabela small,.lista-estimativa small{display:block;color:#abc2d4}
+.item-tabela>b,.lista-estimativa strong{white-space:nowrap}
+.preco-componente,.lista-estimativa>div{padding:9px 0;border-bottom:1px solid #24445a}
+.lista-estimativa>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.item-tabela span,.preco-componente span,.lista-estimativa span{min-width:0;overflow-wrap:anywhere}
+#simuladorPreco .two-cols{align-items:end}
+#painelPrecos button:disabled,#salvarSim:disabled{opacity:.55}
+
+/* Nota de serviço */
+#formNota fieldset {min-width:0;margin:0;padding:14px;border:1px solid #315470}
+#formNota legend {padding:0 6px;font-weight:bold}
+#formNota .actions,.nota-acoes {display:flex;gap:8px;flex-wrap:wrap}
+.nota-folha {background:#fff;color:#152c40;border-radius:12px;padding:clamp(14px,4vw,30px);overflow-wrap:anywhere;line-height:1.4}
+.nota-folha header {display:grid;gap:3px;border-bottom:3px solid #ea7516;padding-bottom:12px;color:#12374f}
+.nota-folha header>b {font-size:1.4rem;letter-spacing:.035em}
+.nota-folha h2,.nota-folha h3,.nota-folha p {margin:.6em 0}
+.nota-folha h3 {font-size:1rem;color:#174465}
+.nota-item {display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #cbd5dd}
+.nota-item small {display:block}
+.nota-item>strong {flex:none}
+.nota-totais {margin:16px 0;border:1px solid #8196a5;border-radius:9px;padding:12px}
+.nota-totais .split {display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.nota-totais .split strong {white-space:nowrap}
+.nota-saldo {border-top:2px solid #ed7718;margin-top:6px;font-size:1.12rem}
+.nota-pix {display:flex;align-items:center;gap:16px}
+.nota-qr {width:min(40%,160px);height:auto;flex:none}
+.nota-obs {white-space:pre-wrap}
+.nota-acoes {margin-top:14px}
+@media print {
+  body:has(#moduleView.active #notaEmitida),body:has(#moduleView.active #notaEmitida) #app,
+  body:has(#moduleView.active #notaEmitida) .main-content,#moduleView:has(#notaEmitida),#moduleContent:has(#notaEmitida){
+    display:block;width:auto;max-width:none;padding:0;margin:0;border:0;min-height:0;overflow:visible;background:white;color:black;box-shadow:none
+  }
+  body:has(#moduleView.active #notaEmitida) :is(.topbar,.footer,.module-header,.nota-acoes,#retornoNota,#homeView,#authView){display:none!important}
+  .nota-folha {padding:0;font:11pt/1.4 Arial,sans-serif}
+  .nota-item,.nota-totais,.nota-pix {break-inside:avoid}
+  .nota-folha h3 {break-after:avoid}
+  .nota-qr {width:37mm}
+}
+@media print {
+  .nota-folha header {display:block;padding-bottom:6pt}
+  .nota-folha header span {display:block}
+  .nota-folha header>b {font-size:14pt}
+  .nota-folha h2 {margin:4pt 0;font-size:15pt}
+  .nota-folha h3 {margin:5pt 0 2pt}
+  .nota-item {padding:3pt 0}
+  .nota-totais {padding:6pt 9pt;margin:7pt 0}
+  .nota-totais .split {padding:2pt 0}
+  .nota-pix p {margin:4pt 0}
+}

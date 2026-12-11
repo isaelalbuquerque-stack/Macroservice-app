@@ -314,7 +314,7 @@ function renderAuth(tab="cliente", mode="login"){
   const remembered=getRememberedAuth()||{};
   const rememberedCliente=remembered.role==="cliente"?remembered:{};
   const rememberedAdmin=remembered.role==="admin"?remembered:{};
-  const footer=`<div class="auth-brand-footer"><strong>MACROSERVICE</strong><span>Inteligência Automotiva</span><small>Juruti - PA • V5.12.2</small></div>`;
+  const footer=`<div class="auth-brand-footer"><strong>MACROSERVICE</strong><span>Inteligência Automotiva</span><small>Juruti - PA • V5.15</small></div>`;
   const clientLogin=`<div class="form-grid auth-form">
     <label>Telefone ou e-mail<div class="input-icon-wrap"><span class="field-icon">${authFieldIcon("user")}</span><input id="clienteLoginId" placeholder="Usuário" value="${esc(rememberedCliente.loginId||"")}" autocomplete="username"></div></label>
     <label>Senha<div class="input-icon-wrap"><span class="field-icon">${authFieldIcon("lock")}</span><input id="clienteSenha" type="password" placeholder="Senha" autocomplete="current-password"><button type="button" class="password-toggle" id="toggleClienteSenha" aria-label="Visualizar senha">👁</button></div></label>
@@ -322,7 +322,7 @@ function renderAuth(tab="cliente", mode="login"){
     <button class="primary-btn login-main-btn" id="entrarCliente">Entrar</button>
     <div class="auth-divider"><span>ou</span></div>
     <div id="googleOfficialButton" class="google-official-wrap"></div>
-    <button class="create-account-btn" id="irCadastro">Criar uma conta</button>
+    <button type="button" class="secondary-btn" id="simularSemLogin">Simular orçamento</button><button class="create-account-btn" id="irCadastro">Criar uma conta</button>
     <div class="login-status" id="loginStatus" aria-live="polite"></div>
   </div>`;
   const clientSignup=`<div class="form-grid auth-form">
@@ -348,6 +348,8 @@ function renderAuth(tab="cliente", mode="login"){
     ${footer}
   </div>`;
 
+  const simularSemLogin=$("#simularSemLogin");
+  if(simularSemLogin) simularSemLogin.onclick=()=>{setAuthScreenMode(false);showModule("estimativa");};
   const status=(msg,error=false)=>{const el=$("#loginStatus");if(!el)return;el.textContent=msg||"";el.classList.toggle("error",!!error);};
   const bindToggle=(btnSel,inputSel)=>{const btn=$(btnSel),input=$(inputSel);if(!btn||!input)return;btn.onclick=()=>{const show=input.type==="password";input.type=show?"text":"password";btn.textContent=show?"🙈":"👁";btn.setAttribute("aria-label",show?"Ocultar senha":"Visualizar senha");};};
   const findCliente=(loginId)=>{const id=loginId.trim().toLowerCase();return store.get("macro_clientes").find(c=>String(c.telefone||"").trim().toLowerCase()===id||String(c.email||"").trim().toLowerCase()===id);};
@@ -391,15 +393,15 @@ function renderHome(){
   const solicitacoes=store.get("macro_solicitacoes"), novas=solicitacoes.filter(x=>x.status==="pendente").length;
   const cardsAdmin=`<button class="menu-card assistant-card" data-view="assistente">
     <span class="menu-icon" aria-hidden="true">✦</span>
-    <span><strong>Macro Assistente</strong><small>Relatórios de manutenção com IA</small></span>
-  </button><button class="menu-card" data-view="solicitacoes"><span class="menu-icon">🔔</span><strong>Serviços Solicitados</strong>${novas?`<span class="badge">${novas}</span>`:""}</button><button class="menu-card" data-view="agendamento"><span class="menu-icon">📅</span><strong>Agenda</strong></button><button class="menu-card" data-view="orcamento"><span class="menu-icon">📄</span><strong>Orçamento Rápido</strong></button><button class="menu-card" data-view="clientes"><span class="menu-icon">👥</span><strong>Clientes</strong></button><button class="menu-card" data-view="veiculos"><span class="menu-icon">🚗</span><strong>Veículos</strong></button><button class="menu-card" data-view="servicos"><span class="menu-icon">🛠️</span><strong>Serviços</strong></button><button class="menu-card" data-view="pecas"><span class="menu-icon">⚙️</span><strong>Peças</strong></button><button class="menu-card" data-view="historico"><span class="menu-icon">🕘</span><strong>Histórico</strong></button><button class="menu-card" data-view="relatorios"><span class="menu-icon">📊</span><strong>Relatórios</strong></button><button class="menu-card" data-view="configuracoes"><span class="menu-icon">⚙️</span><strong>Configurações</strong></button>`;
-  const cardsCliente=`<button class="menu-card" data-view="solicitar"><span class="menu-icon">🛠️</span><strong>Solicitar Serviço</strong></button><button class="menu-card" data-view="meusPedidos"><span class="menu-icon">📋</span><strong>Meus Pedidos</strong></button><button class="menu-card" data-view="meusVeiculos"><span class="menu-icon">🚗</span><strong>Meus Veículos</strong></button><button class="menu-card" data-view="meusOrcamentos"><span class="menu-icon">📄</span><strong>Meus Orçamentos</strong></button>`;
-  homeView.innerHTML=`<div class="profile-strip"><div><strong>${s.role==="admin"?"Administrador":"Olá, "+esc(s.nome)+"!"}</strong><br><small>${s.role==="admin"?"Painel administrativo · V5.12.2":"Área do cliente"}</small></div><button class="link-btn" id="logoutBtn">Sair</button></div><div class="welcome"><h2>${s.role==="admin"?"Painel da Oficina":"Bem-vindo! 👋"}</h2><p>${s.role==="admin"?"Controle de solicitações, agenda e orçamento.":"Solicite serviços e acompanhe seus pedidos."}</p></div><div class="dashboard-grid">${s.role==="admin"?cardsAdmin:cardsCliente}</div>`;
+    <span><strong>Macro Assistente</strong><small>Orçamentos e relatórios com IA</small></span>
+  </button><button class="menu-card" data-view="tabelaPrecos"><span class="menu-icon">🏷️</span><strong>Tabela de preços</strong></button><button class="menu-card" data-view="solicitacoes"><span class="menu-icon">🔔</span><strong>Serviços Solicitados</strong>${novas?`<span class="badge">${novas}</span>`:""}</button><button class="menu-card" data-view="agendamento"><span class="menu-icon">📅</span><strong>Agenda</strong></button><button class="menu-card" data-view="notaServico"><span class="menu-icon">🧾</span><strong>Nota de serviço</strong></button><button class="menu-card" data-view="orcamento"><span class="menu-icon">📄</span><strong>Orçamento Rápido</strong></button><button class="menu-card" data-view="clientes"><span class="menu-icon">👥</span><strong>Clientes</strong></button><button class="menu-card" data-view="veiculos"><span class="menu-icon">🚗</span><strong>Veículos</strong></button><button class="menu-card" data-view="servicos"><span class="menu-icon">🛠️</span><strong>Serviços</strong></button><button class="menu-card" data-view="pecas"><span class="menu-icon">⚙️</span><strong>Peças</strong></button><button class="menu-card" data-view="historico"><span class="menu-icon">🕘</span><strong>Histórico</strong></button><button class="menu-card" data-view="relatorios"><span class="menu-icon">📊</span><strong>Relatórios</strong></button><button class="menu-card" data-view="configuracoes"><span class="menu-icon">⚙️</span><strong>Configurações</strong></button>`;
+  const cardsCliente=`<button class="menu-card" data-view="estimativa"><span class="menu-icon">🧮</span><strong>Simular orçamento</strong></button><button class="menu-card" data-view="solicitar"><span class="menu-icon">🛠️</span><strong>Solicitar Serviço</strong></button><button class="menu-card" data-view="meusPedidos"><span class="menu-icon">📋</span><strong>Meus Pedidos</strong></button><button class="menu-card" data-view="meusVeiculos"><span class="menu-icon">🚗</span><strong>Meus Veículos</strong></button><button class="menu-card" data-view="meusOrcamentos"><span class="menu-icon">📄</span><strong>Meus Orçamentos</strong></button>`;
+  homeView.innerHTML=`<div class="profile-strip"><div><strong>${s.role==="admin"?"Administrador":"Olá, "+esc(s.nome)+"!"}</strong><br><small>${s.role==="admin"?"Painel administrativo · V5.15":"Área do cliente"}</small></div><button class="link-btn" id="logoutBtn">Sair</button></div><div class="welcome"><h2>${s.role==="admin"?"Painel da Oficina":"Bem-vindo! 👋"}</h2><p>${s.role==="admin"?"Controle de solicitações, agenda e orçamento.":"Solicite serviços e acompanhe seus pedidos."}</p></div><div class="dashboard-grid">${s.role==="admin"?cardsAdmin:cardsCliente}</div>`;
   $("#logoutBtn").onclick=()=>{clearSession();renderAuth();}; $$(".menu-card").forEach(b=>b.onclick=()=>showModule(b.dataset.view));
 }
 
 function showModule(view){showOnly(moduleView);render(view);} $("#backBtn").onclick=()=>renderHome();
-function render(view){$("#backBtn").onclick=()=>renderHome();const map={assistente:["Macro Assistente","Relatórios de manutenção",renderMacroAssistente],solicitar:["Solicitar Serviço","Escolha veículo, serviço, data e horário",renderSolicitar],meusPedidos:["Meus Pedidos","Acompanhe suas solicitações",renderMeusPedidos],meusVeiculos:["Meus Veículos","Cadastre os veículos que você utiliza",renderMeusVeiculos],meusOrcamentos:["Meus Orçamentos","Orçamentos vinculados ao seu cadastro",renderMeusOrcamentos],solicitacoes:["Serviços Solicitados","Solicitações recebidas dos clientes",renderSolicitacoesAdmin],agendamento:["Agenda","Horários reservados e disponíveis",renderAgendaAdmin],orcamento:["Orçamento Rápido","Cliente, veículo, serviços e peças",renderOrcamento],clientes:["Clientes","Cadastro e consulta de clientes",renderClientes],veiculos:["Veículos","Cadastro dos veículos atendidos",renderVeiculos],servicos:["Serviços","Serviços organizados por sistema",renderServicos],pecas:["Peças","Biblioteca mecânica e elétrica",renderPecas],historico:["Histórico / OS","Orçamentos, manutenção e impressão",renderHistorico],relatorios:["Relatórios","Visão geral da oficina",renderRelatorios],configuracoes:["Configurações","Dados e regras da Macroservice",renderConfig]};const item=map[view]||map.solicitar;moduleTitle.textContent=item[0];moduleSubtitle.textContent=item[1];item[2]();}
+function render(view){$("#backBtn").onclick=()=>renderHome();const map={notaServico:["Nova nota de serviço","Peças, serviços e pagamento",montarNota],tabelaPrecos:["Tabela de preços","Serviços, mão de obra e peças",renderTabelaPrecos],estimativa:["Simular orçamento","Preços da oficina",renderEstimativa],assistente:["Macro Assistente","Orçamentos e relatórios de manutenção",renderMacroAssistente],solicitar:["Solicitar Serviço","Escolha veículo, serviço, data e horário",renderSolicitar],meusPedidos:["Meus Pedidos","Acompanhe suas solicitações",renderMeusPedidos],meusVeiculos:["Meus Veículos","Cadastre os veículos que você utiliza",renderMeusVeiculos],meusOrcamentos:["Meus Orçamentos","Orçamentos vinculados ao seu cadastro",renderMeusOrcamentos],solicitacoes:["Serviços Solicitados","Solicitações recebidas dos clientes",renderSolicitacoesAdmin],agendamento:["Agenda","Horários reservados e disponíveis",renderAgendaAdmin],orcamento:["Orçamento Rápido","Cliente, veículo, serviços e peças",renderOrcamento],clientes:["Clientes","Cadastro e consulta de clientes",renderClientes],veiculos:["Veículos","Cadastro dos veículos atendidos",renderVeiculos],servicos:["Serviços","Serviços organizados por sistema",renderServicos],pecas:["Peças","Biblioteca mecânica e elétrica",renderPecas],historico:["Histórico / OS","Orçamentos, manutenção e impressão",renderHistorico],relatorios:["Relatórios","Visão geral da oficina",renderRelatorios],configuracoes:["Configurações","Dados e regras da Macroservice",renderConfig]};const item=map[view]||map.solicitar;moduleTitle.textContent=item[0];moduleSubtitle.textContent=item[1];item[2]();}
 
 function marcaOptions(selected=""){return `<option value="">Selecione</option>`+MARCAS.map(m=>`<option ${m===selected?"selected":""}>${esc(m)}</option>`).join("");}
 function modeloOptions(marca,selected=""){const rows=VEHICLE_LIBRARY[marca]||[];return `<option value="">Selecione</option>`+rows.map(m=>`<option ${m===selected?"selected":""}>${esc(m)}</option>`).join("")+`<option value="Outro modelo">Outro modelo</option>`;}
@@ -481,7 +483,8 @@ function partSubcategories(cat){return Object.keys(PART_CATALOG[cat]||{});}
 function partsBy(cat,sub){return pecasDisponiveis().filter(p=>(!cat||p.categoria===cat)&&(!sub||p.subcategoria===sub));}
 function simpleOptions(rows,labelFn){return `<option value="">Selecione</option>`+rows.map(r=>`<option value="${r.id}">${esc(labelFn(r))}</option>`).join("");}
 
-function renderSolicitar(){const s=getSession(),veiculos=store.get("macro_veiculos").filter(v=>v.clienteId===s.id);moduleContent.innerHTML=`<div class="form-grid"><label>Veículo<select id="solVeiculo"><option value="">Selecione</option>${veiculos.map(v=>`<option value="${v.id}">${esc(v.marca)} ${esc(v.modelo)}${v.placa?" - "+esc(v.placa):""}</option>`).join("")}</select></label><label>Sistema / categoria<select id="solTipo">${marcaOptions().replace(MARCAS.map(()=>"").join(""),"")}<option value="">Selecione</option>${TIPOS.map(t=>`<option>${esc(t)}</option>`).join("")}</select></label><label>Grupo do serviço<select id="solSub"><option value="">Selecione a categoria</option></select></label><label>Serviço<select id="solServico"><option value="">Selecione o grupo</option></select></label><label>Data<input id="solData" type="date"></label><div><label>Horários disponíveis</label><div class="slot-grid" id="slotGrid"></div></div><label>Observações<textarea id="solObs" placeholder="Descreva o problema ou serviço desejado"></textarea></label><button class="primary-btn" id="enviarSolicitacao">Enviar solicitação</button>${!veiculos.length?`<div class="notice">Cadastre primeiro um veículo em “Meus Veículos”.</div>`:""}</div>`;
+function renderSolicitar(){const s=getSession(),veiculos=store.get("macro_veiculos").filter(v=>v.clienteId===s.id);moduleContent.innerHTML=`<button class="secondary-btn" id="simAntesPedido">Simular orçamento</button><div class="form-grid"><label>Veículo<select id="solVeiculo"><option value="">Selecione</option>${veiculos.map(v=>`<option value="${v.id}">${esc(v.marca)} ${esc(v.modelo)}${v.placa?" - "+esc(v.placa):""}</option>`).join("")}</select></label><label>Sistema / categoria<select id="solTipo">${marcaOptions().replace(MARCAS.map(()=>"").join(""),"")}<option value="">Selecione</option>${TIPOS.map(t=>`<option>${esc(t)}</option>`).join("")}</select></label><label>Grupo do serviço<select id="solSub"><option value="">Selecione a categoria</option></select></label><label>Serviço<select id="solServico"><option value="">Selecione o grupo</option></select></label><label>Data<input id="solData" type="date"></label><div><label>Horários disponíveis</label><div class="slot-grid" id="slotGrid"></div></div><label>Observações<textarea id="solObs" placeholder="Descreva o problema ou serviço desejado"></textarea></label><button class="primary-btn" id="enviarSolicitacao">Enviar solicitação</button>${!veiculos.length?`<div class="notice">Cadastre primeiro um veículo em “Meus Veículos”.</div>`:""}</div>`;
+  $("#simAntesPedido").onclick=()=>showModule("estimativa");
   // corrige opções da categoria sem alterar o visual
   $("#solTipo").innerHTML=`<option value="">Selecione</option>${TIPOS.map(t=>`<option>${esc(t)}</option>`).join("")}`;
   let selectedSlot="";const fillSub=()=>{$("#solSub").innerHTML=`<option value="">Selecione</option>${serviceSubcategories($("#solTipo").value).map(x=>`<option>${esc(x)}</option>`).join("")}`;$("#solServico").innerHTML=`<option value="">Selecione o grupo</option>`;drawSlots();};const fillSrv=()=>{$("#solServico").innerHTML=simpleOptions(servicesBy($("#solTipo").value,$("#solSub").value),x=>`${x.nome} • ${x.tempo} h`);drawSlots();};
@@ -551,7 +554,11 @@ function renderOrcamento(){
     <label>Ano / combustível (FIPE)<select id="orcAnoFipe" disabled><option value="">Selecione a versão</option></select></label>
     <div class="fipe-status" id="orcFipeStatus">A lista FIPE será carregada quando você escolher marca e modelo. Sem internet, digite a versão/motor manualmente.</div>
     <div class="two-cols"><label>Versão / motor selecionado<input id="orcMotor" placeholder="Ex.: Working 1.4 Fire"></label><label>Código FIPE<input id="orcFipeCode" placeholder="Preenchido automaticamente"></label></div>
+    <label>Ano do modelo<input id="orcAnoManual" inputmode="numeric" maxlength="4" placeholder="Ex.: 2014"></label>
     <label>Placa<input id="orcPlaca" placeholder="ABC1D23"></label>
+    ${painelAssistenteOrc(todosSrv)}
+    <section class="form-grid report-panel"><label>Preços aprovados da oficina<select id="orcDaTabela"><option value="">Selecione um item</option>${opcoesDosItens(tabelaOficina())}</select></label>
+    <button type="button" id="addAprovadoOrc" class="secondary-btn">Adicionar da tabela de preços</button></section>
     <label>Categoria do serviço<select id="orcTipo"><option value="">Selecione</option>${TIPOS.map(t=>`<option>${esc(t)}</option>`).join("")}</select></label>
     <label>Grupo do serviço<select id="orcSub"><option value="">Selecione a categoria</option></select></label>
     <label>Serviço<select id="orcServico"><option value="">Selecione o grupo</option></select></label><button class="secondary-btn" id="addSrv">Adicionar serviço</button>
@@ -565,43 +572,53 @@ function renderOrcamento(){
   $("#orcPlaca").oninput=e=>e.target.value=normalizePlate(e.target.value);
   const status=(msg,kind="")=>{const el=$("#orcFipeStatus");el.textContent=msg;el.className="fipe-status"+(kind?" "+kind:"");};
   const resetFipe=()=>{fipeState={brandCode:"",modelCode:"",yearCode:"",details:null,versionLabel:""};$("#orcVersaoFipe").innerHTML='<option value="">Selecione marca e modelo</option>';$("#orcVersaoFipe").disabled=true;$("#orcAnoFipe").innerHTML='<option value="">Selecione a versão</option>';$("#orcAnoFipe").disabled=true;$("#orcFipeCode").value="";};
+  const statusEl = $("#orcFipeStatus");
+  let revisaoFipe = 0;
+  const fipeAtual = n => n === revisaoFipe && statusEl.isConnected;
   const loadVersions=async()=>{
+    const revisao = ++revisaoFipe;
+    $("#orcMotor").value = $("#orcAnoManual").value = "";
     resetFipe();const marca=$("#orcMarca").value,modelo=$("#orcModelo").value;if(!marca||!modelo)return;
     status("Consultando versões e motores na FIPE...");
     try{
-      const {brand,models}=await fipeModelsForBrand(marca);if(!brand||!models.length)throw new Error("MARCA_FIPE_NAO_ENCONTRADA");
+      const {brand,models}=await fipeModelsForBrand(marca);if(!fipeAtual(revisao))return; if(!brand||!models.length)throw new Error("MARCA_FIPE_NAO_ENCONTRADA");
       fipeState.brandCode=String(brand.valor||"");
       const rows=fipeVersionsForBase(models,modelo).sort((a,b)=>String(a.modelo).localeCompare(String(b.modelo),"pt-BR"));
       $("#orcVersaoFipe").innerHTML='<option value="">Selecione a versão / motor</option>'+rows.map(x=>`<option value="${esc(x.valor)}">${esc(x.modelo)}</option>`).join("");
       $("#orcVersaoFipe").disabled=false;
       status(rows.length===models.length?`FIPE carregada: ${rows.length} versões da montadora. Refine pela opção desejada.`:`FIPE carregada: ${rows.length} versões/motorizações de ${modelo}.`,"ok");
     }catch(err){
+      if(!fipeAtual(revisao))return;
       status("Não foi possível carregar a FIPE agora. A lista local continua disponível e a versão/motor pode ser digitada manualmente.","warn");
     }
   };
   const originalMarcaChange=$("#orcMarca").onchange;
-  $("#orcMarca").onchange=()=>{originalMarcaChange?.();resetFipe();status("Escolha o modelo para carregar versões e motores FIPE.");};
+  $("#orcMarca").onchange=()=>{++revisaoFipe;originalMarcaChange?.();resetFipe();$("#orcMotor").value=$("#orcAnoManual").value="";status("Escolha o modelo para carregar versões e motores FIPE.");};
   $("#orcModelo").onchange=loadVersions;
   $("#orcVersaoFipe").onchange=async()=>{
+    const revisao = ++revisaoFipe; $("#orcAnoManual").value="";
     const sel=$("#orcVersaoFipe"),opt=sel.options[sel.selectedIndex];fipeState.modelCode=sel.value;fipeState.versionLabel=opt?.text||"";fipeState.details=null;fipeState.yearCode="";
-    $("#orcMotor").value=fipeState.versionLabel||$("#orcMotor").value;$("#orcFipeCode").value="";
+    $("#orcMotor").value=sel.value?fipeState.versionLabel:"";$("#orcFipeCode").value="";
     $("#orcAnoFipe").innerHTML='<option value="">Carregando anos...</option>';$("#orcAnoFipe").disabled=true;
     if(!fipeState.modelCode)return;
     try{
-      const years=await fipeYearsForModel(fipeState.brandCode,fipeState.modelCode);
+      const years=await fipeYearsForModel(fipeState.brandCode,fipeState.modelCode);if(!fipeAtual(revisao))return;
       $("#orcAnoFipe").innerHTML='<option value="">Selecione ano / combustível</option>'+years.map(x=>`<option value="${esc(x.valor)}">${esc(x.nome)}</option>`).join("");
       $("#orcAnoFipe").disabled=false;status(`${years.length} opções de ano/combustível encontradas para ${fipeState.versionLabel}.`,"ok");
-    }catch{status("Versão selecionada. Não consegui carregar os anos agora; o orçamento pode ser salvo normalmente.","warn");}
+    }catch{if(!fipeAtual(revisao))return;status("Versão selecionada. Não consegui carregar os anos agora; o orçamento pode ser salvo normalmente.","warn");}
   };
   $("#orcAnoFipe").onchange=async()=>{
+    const revisao = ++revisaoFipe;
+    const anoSel=$("#orcAnoFipe");
+    $("#orcAnoManual").value=anoSel.value ? (anoSel.selectedOptions[0]?.text.match(/\b(?:19|20)\d{2}\b/)?.[0] || "") : "";
     fipeState.yearCode=$("#orcAnoFipe").value;fipeState.details=null;if(!fipeState.yearCode)return;
     status("Carregando detalhes FIPE...");
     try{
-      const d=await fipeDetails(fipeState.brandCode,fipeState.modelCode,fipeState.yearCode);fipeState.details=d||{};
+      const d=await fipeDetails(fipeState.brandCode,fipeState.modelCode,fipeState.yearCode);if(!fipeAtual(revisao))return;fipeState.details=d||{};
       $("#orcFipeCode").value=d?.codigoFipe||"";
       const bits=[d?.anoModelo?`Ano ${d.anoModelo}`:"",d?.combustivel||"",d?.valor||"",d?.mesReferencia||""].filter(Boolean);
       status(`FIPE confirmada • ${bits.join(" • ")}`,"ok");
-    }catch{status("Não consegui carregar os detalhes FIPE. A versão/motor escolhida permanece preenchida.","warn");}
+    }catch{if(!fipeAtual(revisao))return;status("Não consegui carregar os detalhes FIPE. A versão/motor escolhida permanece preenchida.","warn");}
   };
 
   $("#orcTipo").onchange=()=>{$("#orcSub").innerHTML=`<option value="">Selecione</option>${serviceSubcategories($("#orcTipo").value).map(x=>`<option>${esc(x)}</option>`).join("")}`;$("#orcServico").innerHTML=`<option value="">Selecione o grupo</option>`;};
@@ -609,19 +626,80 @@ function renderOrcamento(){
   $("#orcPecCat").onchange=()=>{$("#orcPecSub").innerHTML=`<option value="">Selecione</option>${partSubcategories($("#orcPecCat").value).map(x=>`<option>${esc(x)}</option>`).join("")}`;$("#orcPeca").innerHTML=`<option value="">Selecione o grupo</option>`;};
   $("#orcPecSub").onchange=()=>{$("#orcPeca").innerHTML=simpleOptions(partsBy($("#orcPecCat").value,$("#orcPecSub").value),p=>p.nome);};
   const itens=[];
-  const draw=()=>{const mo=itens.filter(i=>i.tipo==="Serviço").reduce((a,b)=>a+b.valor*b.qtd,0),pp=itens.filter(i=>i.tipo==="Peça").reduce((a,b)=>a+b.valor*b.qtd,0),tt=itens.filter(i=>i.tipo==="Serviço").reduce((a,b)=>a+b.tempo*b.qtd,0);$("#orcItens").innerHTML=itens.length?itens.map((i,idx)=>`<div class="list-card"><strong>${esc(i.nome)}</strong><span class="muted">${esc(i.tipo)}${i.categoria?" • "+esc(i.categoria):""}</span><div class="form-grid" style="margin-top:8px"><label>Quantidade<input data-qtd="${idx}" type="number" min="1" step="1" value="${i.qtd}"></label><label>Valor unitário (R$)<input data-val="${idx}" type="number" min="0" step="0.01" value="${i.valor}"></label><button class="danger-btn" data-rem="${idx}">Remover</button></div></div>`).join(""):`<div class="empty">Adicione serviços e peças.</div>`;$("#totMO").textContent=money(mo);$("#totP").textContent=money(pp);$("#totT").textContent=tt.toFixed(1).replace(".0","")+" h";$("#totG").textContent=money(mo+pp);$$('[data-qtd]').forEach(x=>x.onchange=()=>{itens[Number(x.dataset.qtd)].qtd=Math.max(1,Number(x.value||1));draw();});$$('[data-val]').forEach(x=>x.onchange=()=>{itens[Number(x.dataset.val)].valor=Math.max(0,Number(x.value||0));draw();});$$('[data-rem]').forEach(x=>x.onclick=()=>{itens.splice(Number(x.dataset.rem),1);draw();});};draw();
-  $("#addSrv").onclick=()=>{const s=todosSrv.find(x=>String(x.id)===$("#orcServico").value);if(s){itens.push({tipo:"Serviço",nome:s.nome,categoria:s.tipo,subcategoria:s.subcategoria,valor:Number(s.valor||0),tempo:Number(s.tempo||1),qtd:1});draw();}};
-  $("#addPec").onclick=()=>{const p=todasPec.find(x=>String(x.id)===$("#orcPeca").value);if(p){itens.push({tipo:"Peça",nome:p.nome,categoria:p.categoria,subcategoria:p.subcategoria,valor:Number(p.valor||0),tempo:0,qtd:1});draw();}};
+  $("#addAprovadoOrc").onclick=()=>{
+    const id=$("#orcDaTabela").value;
+    if (!id) return;
+    for (const l of linhasEstimativa(tabelaOficina(),[[id,1]])) {
+      itens.push({tipo:l.tipo==="peca"?"Peça":"Serviço",nome:l.nome,categoria:l.aplicacao,unidade:l.unidade,
+        valor:l.centavos===null?null:l.centavos/100,tempo:0,qtd:l.qtd,fonte:"Tabela da oficina"});
+    }
+    draw();
+  };
+  const veiculo = () => ({marca:$("#orcMarca").value, modelo:$("#orcModelo").value, ano:$("#orcAnoManual").value.trim(), motor:$("#orcMotor").value.trim()});
+  function linkReferencia(item) {
+    const oferta = item.ofertaWeb || item.alternativaWeb;
+    if (!oferta) return "";
+    return `<div class="quote-choice"><a target="_blank" rel="noopener noreferrer" href="${esc(oferta.url)}">${esc(oferta.produto)} · ${money(oferta.valor)}</a></div>`;
+  }
+  const draw = () => {
+    const mo = itens.filter(i => i.tipo === "Serviço").reduce((s,i) => s + Math.round(Math.round(i.valor*100)*i.qtd)/100, 0);
+    const pp = itens.filter(i => i.tipo === "Peça").reduce((s,i) => s + Math.round(Math.round(i.valor*100)*i.qtd)/100, 0);
+    const tempo = itens.reduce((s,i) => s + i.tempo*i.qtd, 0);
+    $("#orcItens").innerHTML = itens.length ? itens.map((i,idx) => `<div class="list-card"><strong>${esc(i.nome)}</strong>
+      <span class="muted">${esc([i.tipo,i.categoria,i.fonte].filter(Boolean).join(" · "))}</span>
+      ${linkReferencia(i)}
+      <div class="form-grid" style="margin-top:8px">
+        <label>Quantidade<input data-qtd="${idx}" type="number" min="0.001" step="0.001" value="${i.qtd}"></label>
+        <label>Valor unitário (R$)<input data-val="${idx}" type="number" min="0" step="0.01" placeholder="A cotar" value="${i.valor ?? ""}"></label>
+        <button class="danger-btn" data-rem="${idx}">Remover</button></div></div>`).join("") : '<div class="empty">Adicione serviços e peças.</div>';
+    $("#totMO").textContent = money(mo); $("#totP").textContent = money(pp);
+    $("#totT").textContent = tempo.toFixed(1).replace(".0","") + " h";
+    $("#totG").textContent = (itens.some(i => i.valor === null) ? "Parcial · " : "") + money(mo+pp);
+    $$("[data-qtd]").forEach(x => x.onchange = () => {
+      const i = itens[Number(x.dataset.qtd)];
+      if (x.validity.valid && Number(x.value) > 0) i.qtd = Number(x.value);
+      draw();
+    });
+    $$("[data-val]").forEach(x => x.onchange = () => {
+      const i = itens[Number(x.dataset.val)];
+      if (x.validity.valid) {
+        i.valor = x.value === "" ? null : Number(x.value);
+        i.fonte = i.valor === null ? "" : "Informado na oficina";
+      }
+      draw();
+    });
+    $$("[data-rem]").forEach(x => x.onclick = () => { itens.splice(Number(x.dataset.rem),1); draw(); });
+  };
+  draw();
+  bindAssistenteOrc({servicos:todosSrv, pecas:todasPec, veiculo, adicionar(linhas, dados) {
+    let alterados = 0;
+    for (const linha of linhas) {
+      const existente = itens.find(i => i.tipo === linha.tipo && textoOrc(i.nome) === textoOrc(linha.nome));
+      if (!existente) {
+        itens.push({...linha, veiculoConsulta:JSON.stringify(dados)}); alterados++;
+      } else if (existente.valor === null && linha.valor !== null) {
+        Object.assign(existente, {valor:linha.valor, fonte:linha.fonte, ofertaWeb:linha.ofertaWeb, veiculoConsulta:JSON.stringify(dados)});
+        alterados++;
+      }
+    }
+    draw(); return alterados;
+  }});
+  $("#addSrv").onclick=()=>{const s=todosSrv.find(x=>String(x.id)===$("#orcServico").value);if(s){const preco=buscarPrecoAprovado("Serviço",s.nome,veiculo());itens.push({tipo:"Serviço",nome:s.nome,categoria:s.tipo,subcategoria:s.subcategoria,valor:preco?preco.centavos/100:Number(s.valor||0),unidade:preco?.unidade,fonte:preco?"Tabela da oficina":"",tempo:Number(s.tempo||1),qtd:1});draw();}};
+  $("#addPec").onclick=()=>{const p=todasPec.find(x=>String(x.id)===$("#orcPeca").value);if(p){const preco=buscarPrecoAprovado("Peça",p.nome,veiculo());itens.push({tipo:"Peça",nome:p.nome,categoria:p.categoria,subcategoria:p.subcategoria,valor:preco?preco.centavos/100:Number(p.valor||0),unidade:preco?.unidade,fonte:preco?"Tabela da oficina":"",tempo:0,qtd:1});draw();}};
   $("#saveOrc").onclick=()=>{
     const c=clientes.find(x=>String(x.id)===$("#orcCliente").value);if(!c||!$("#orcMarca").value||!$("#orcModelo").value||!itens.length)return alert("Preencha cliente, veículo e itens.");
-    const total=itens.reduce((a,b)=>a+b.valor*b.qtd,0),tempo=itens.reduce((a,b)=>a+b.tempo*b.qtd,0),hist=store.get("macro_historico"),d=fipeState.details||{};
-    hist.unshift({id:uid(),clienteId:c.id,cliente:c.nome,telefone:c.telefone||"",marca:$("#orcMarca").value,modelo:$("#orcModelo").value,motor:$("#orcMotor").value.trim(),versaoFipe:fipeState.versionLabel||"",anoFipe:d.anoModelo||($("#orcAnoFipe").options[$("#orcAnoFipe").selectedIndex]?.text||""),combustivel:d.combustivel||"",fipe:$("#orcFipeCode").value.trim(),fipeValor:parseMoneyBR(d.valor),fipeValorTexto:d.valor||"",fipeReferencia:d.mesReferencia||"",placa:normalizePlate($("#orcPlaca").value),veiculo:`${$("#orcMarca").value} ${$("#orcModelo").value}`,data:new Date().toLocaleString("pt-BR"),total,tempo,itens:JSON.parse(JSON.stringify(itens)),obs:$("#orcObs").value.trim(),tipoDocumento:"orcamento"});
+    if(itens.some(i => i.valor === null)) return alert("Há itens a cotar. Informe o valor unitário ou remova o item antes de salvar.");
+    const veiculoAtual = JSON.stringify(veiculo());
+    if(itens.some(i => i.veiculoConsulta && i.veiculoConsulta !== veiculoAtual) &&
+      !confirm("O veículo mudou desde a consulta. Você conferiu a aplicação e o preço de todos os itens para este veículo?")) return;
+    const total=itens.reduce((a,b)=>a+Math.round(Math.round(b.valor*100)*b.qtd)/100,0),tempo=itens.reduce((a,b)=>a+b.tempo*b.qtd,0),hist=store.get("macro_historico"),d=fipeState.details||{};
+    hist.unshift({id:uid(),clienteId:c.id,cliente:c.nome,telefone:c.telefone||"",marca:$("#orcMarca").value,modelo:$("#orcModelo").value,motor:$("#orcMotor").value.trim(),versaoFipe:fipeState.versionLabel||"",anoFipe:$("#orcAnoManual").value.trim(),combustivel:d.combustivel||"",fipe:$("#orcFipeCode").value.trim(),fipeValor:parseMoneyBR(d.valor),fipeValorTexto:d.valor||"",fipeReferencia:d.mesReferencia||"",placa:normalizePlate($("#orcPlaca").value),veiculo:`${$("#orcMarca").value} ${$("#orcModelo").value}`,data:new Date().toLocaleString("pt-BR"),total,tempo,itens:JSON.parse(JSON.stringify(itens)),obs:$("#orcObs").value.trim(),tipoDocumento:"orcamento"});
     store.set("macro_historico",hist);alert("Orçamento salvo.");renderHistorico();
   };
 }
 function printDocument(doc,title="Orçamento"){
   const isMaint=title.includes("Manutenção");
-  const itens=(doc.itens||[]).map(i=>`<tr><td>${esc(i.tipo)}</td><td>${esc(i.nome)}</td><td>${Number(i.qtd||1)}</td><td>${money(i.valor||0)}</td><td>${money(Number(i.valor||0)*Number(i.qtd||1))}</td></tr>`).join("");
+  const itens=(doc.itens||[]).map(i=>`<tr><td>${esc(i.tipo)}</td><td>${esc(i.nome)}${i.ofertaWeb ? `<br><small>${esc(i.ofertaWeb.produto)}</small>` : ""}</td><td>${Number(i.qtd||1)}</td><td>${money(i.valor||0)}</td><td>${money(Math.round(Math.round(Number(i.valor||0)*100)*Number(i.qtd||1))/100)}</td></tr>`).join("");
   const testes=(doc.testes||[]).filter(x=>x.nome||x.resultado).map(x=>`<tr><td>${esc(x.nome)}</td><td>${esc(x.resultado)}</td></tr>`).join("");
   const w=window.open("","_blank");if(!w)return alert("Permita pop-ups para imprimir o documento.");
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;color:#111;margin:28px}header{display:flex;align-items:center;gap:18px;border-bottom:3px solid #ff7a00;padding-bottom:12px}header img{width:120px;height:70px;object-fit:cover}h1{margin:0;color:#0b2a43}h2{margin:4px 0;color:#ff7a00}.box{border:1px solid #bbb;padding:10px;margin:12px 0;border-radius:6px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #bbb;padding:7px;text-align:left}th{background:#eee}.total{font-size:20px;font-weight:bold;text-align:right;margin-top:12px}.muted{color:#555;font-size:12px}@media print{button{display:none}}</style></head><body><header><img src="logo.png"><div><h1>MACROSERVICE</h1><h2>Inteligência Automotiva</h2><div>Juruti - PA • (93) 98124-8315 • isael.albuquerque@gmail.com</div></div></header><h2>${esc(title)}</h2><div class="box"><b>Cliente:</b> ${esc(doc.cliente||"")} &nbsp; <b>Telefone:</b> ${esc(doc.telefone||"")}<br><b>Veículo:</b> ${esc(doc.veiculo||"")} ${esc(doc.motor||"")} &nbsp; <b>Placa:</b> ${esc(doc.placa||"")}<br>${doc.anoFipe?`<b>Ano/combustível:</b> ${esc(doc.anoFipe||"")} ${esc(doc.combustivel||"")} &nbsp; `:""}${doc.fipe?`<b>FIPE:</b> ${esc(doc.fipe)} ${doc.fipeValorTexto?"• "+esc(doc.fipeValorTexto):""}<br>`:""}<b>Data:</b> ${esc(doc.data||"")}</div>${isMaint?`<div class="box"><b>Diagnóstico inicial:</b><br>${esc(doc.diagnostico||"")}</div>`:""}<table><thead><tr><th>Tipo</th><th>Descrição</th><th>Qtd.</th><th>Unitário</th><th>Total</th></tr></thead><tbody>${itens||`<tr><td colspan="5">Sem itens</td></tr>`}</tbody></table><div class="total">Total: ${money(doc.total||0)}</div>${testes?`<h3>Testes e medições</h3><table><thead><tr><th>Teste</th><th>Resultado</th></tr></thead><tbody>${testes}</tbody></table>`:""}${isMaint?`<div class="box"><b>Serviços executados / observações:</b><br>${esc(doc.execucao||"")}</div><div class="box"><b>Recomendações técnicas:</b><br>${esc(doc.recomendacoes||"")}</div><div class="box"><b>Próxima revisão:</b> ${esc(doc.proximaRevisao||"")}</div>`:`<div class="box"><b>Observações:</b><br>${esc(doc.obs||"")}</div>`}${isMaint && doc.resumoCliente ? `<section class="box"><h3>Relatório para o cliente</h3><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(doc.resumoCliente)}</div></section>` : ""}<p class="muted">Documento gerado pelo Macroservice App. Use a opção Imprimir do navegador e selecione “Salvar como PDF” para gerar PDF.</p><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close();
@@ -631,13 +709,15 @@ function renderMacroAssistente() {
   if (getSession()?.role !== "admin") return renderHome();
   const orcamentos = store.get("macro_historico").filter(item => item.tipoDocumento !== "manutencao");
   moduleContent.innerHTML = `<div class="form-grid">
-    <button class="primary-btn" id="macroRelatorioNovo">Iniciar relatório avulso</button>
+    <button class="primary-btn" id="macroOrcar">Montar orçamento com o assistente</button>
+    <button class="secondary-btn" id="macroRelatorioNovo">Iniciar relatório avulso</button>
     ${orcamentos.length ? `<label>Usar um orçamento salvo
       <select id="macroOrcamento"><option value="">Selecione o orçamento</option>
         ${orcamentos.map((item, index) => `<option value="${index}">${esc([item.cliente, item.veiculo, item.data].filter(Boolean).join(" · "))}</option>`).join("")}
       </select></label>
       <button class="secondary-btn" id="macroAbrirOS" disabled>Abrir ficha do orçamento</button>` : ""}
   </div>`;
+  $("#macroOrcar").onclick = () => showModule("orcamento");
   $("#macroRelatorioNovo").onclick = () => renderMaintenanceForm(null, "assistente");
   if (!orcamentos.length) return;
   const select = $("#macroOrcamento"), abrir = $("#macroAbrirOS");
@@ -700,8 +780,10 @@ function renderMaintenanceForm(id, origem = "historico") {
   };
 }
 
-function renderMeusOrcamentos(){const s=getSession(),h=store.get("macro_historico").filter(x=>x.clienteId===s.id&&x.tipoDocumento!=="manutencao");moduleContent.innerHTML=`<div class="section-list">${h.length?h.map(x=>`<div class="list-card"><strong>${esc(x.veiculo)}</strong><span class="muted">${esc(x.data)}</span><div style="margin-top:6px;color:#ff8a00;font-weight:900">${money(x.total)}</div><div class="actions"><button class="secondary-btn" data-printorc="${x.id}">Visualizar / Imprimir</button></div></div>`).join(""):`<div class="empty">Nenhum orçamento disponível.</div>`}</div>`;$$('[data-printorc]').forEach(b=>b.onclick=()=>{const x=h.find(i=>i.id===Number(b.dataset.printorc));if(x)printDocument(x,"Orçamento");});}
-function renderHistorico(){const h=store.get("macro_historico");moduleContent.innerHTML=`<div class="section-list">${h.length?h.map(x=>`<div class="list-card"><strong>${x.tipoDocumento==="manutencao"?"Relatório de Manutenção":"Orçamento"} — ${esc(x.cliente)}</strong><div>${esc(x.veiculo)}</div><span class="muted">${esc(x.data)} • ${x.tempo||0} h</span><div style="margin-top:6px;color:#ff8a00;font-weight:900">${money(x.total)}</div><div class="actions"><button class="secondary-btn" data-print="${x.id}">Imprimir / PDF</button>${x.tipoDocumento!=="manutencao"?`<button class="primary-btn" data-man="${x.id}">Criar relatório de manutenção</button>`:""}</div></div>`).join(""):`<div class="empty">Nenhum documento salvo.</div>`}</div>`;$$('[data-print]').forEach(b=>b.onclick=()=>{const x=h.find(i=>i.id===Number(b.dataset.print));if(x)printDocument(x,x.tipoDocumento==="manutencao"?"Relatório de Manutenção":"Orçamento");});$$('[data-man]').forEach(b=>b.onclick=()=>renderMaintenanceForm(Number(b.dataset.man)));}
+function renderMeusOrcamentos(){const s=getSession(),h=store.get("macro_historico").filter(x=>x.clienteId===s.id&&x.tipoDocumento!=="manutencao");moduleContent.innerHTML=`<button id="novaEstimativa" class="primary-btn">Simular orçamento</button><div class="section-list">${h.length?h.map(x=>`<div class="list-card"><strong>${esc(x.veiculo)}</strong><span class="muted">${esc(x.data)}</span><div style="margin-top:6px;color:#ff8a00;font-weight:900">${money(x.total)}</div><div class="actions"><button class="secondary-btn" data-printorc="${x.id}">Visualizar / Imprimir</button></div></div>`).join(""):`<div class="empty">Nenhum orçamento disponível.</div>`}</div>`;mostrarEstimativasSalvas(s.id);$("#novaEstimativa").onclick=()=>showModule("estimativa");$$('[data-printorc]').forEach(b=>b.onclick=()=>{const x=h.find(i=>i.id===Number(b.dataset.printorc));if(x)printDocument(x,"Orçamento");});}
+function renderHistorico(){const h=store.get("macro_historico"); const notas=store.get("macro_notas_servico",[]);moduleContent.innerHTML=`<div class="section-list">${notas.map(n=>`<div class="list-card"><strong>Nota de serviço — ${esc(n.cliente)}</strong><div>${esc(n.veiculo)}</div><span class="muted">${esc(new Date(n.data).toLocaleDateString("pt-BR"))}</span><b>Valor a cobrar · ${money(totaisNota(n.linhas).cobrar/100)}</b><button class="secondary-btn" data-abrir-nota="${esc(n.id)}">Abrir nota / Pix</button></div>`).join("")}${h.length?h.map(x=>`<div class="list-card"><strong>${x.tipoDocumento==="manutencao"?"Relatório de Manutenção":"Orçamento"} — ${esc(x.cliente)}</strong><div>${esc(x.veiculo)}</div><span class="muted">${esc(x.data)} • ${x.tempo||0} h</span><div style="margin-top:6px;color:#ff8a00;font-weight:900">${money(x.total)}</div><div class="actions"><button class="secondary-btn" data-print="${x.id}">Imprimir / PDF</button><button class="secondary-btn" data-emitir-nota="${x.id}">Gerar nota de serviço</button>${x.tipoDocumento!=="manutencao"?`<button class="primary-btn" data-man="${x.id}">Criar relatório de manutenção</button>`:""}</div></div>`).join(""):notas.length?"":`<div class="empty">Nenhum documento salvo.</div>`}</div>`;$$("[data-abrir-nota]").forEach(b=>b.onclick=()=>verNota(notas.find(n=>n.id===b.dataset.abrirNota)));
+  $$("[data-emitir-nota]").forEach(b=>b.onclick=()=>montarNota(h.find(x=>x.id===Number(b.dataset.emitirNota))));
+  $$('[data-print]').forEach(b=>b.onclick=()=>{const x=h.find(i=>i.id===Number(b.dataset.print));if(x)printDocument(x,x.tipoDocumento==="manutencao"?"Relatório de Manutenção":"Orçamento");});$$('[data-man]').forEach(b=>b.onclick=()=>renderMaintenanceForm(Number(b.dataset.man)));}
 function renderRelatorios(){const req=store.get("macro_solicitacoes"),h=store.get("macro_historico"),orc=h.filter(x=>x.tipoDocumento!=="manutencao"),man=h.filter(x=>x.tipoDocumento==="manutencao");moduleContent.innerHTML=`<div class="section-list"><div class="list-card split"><strong>Clientes</strong><b>${store.get("macro_clientes").length}</b></div><div class="list-card split"><strong>Solicitações pendentes</strong><b>${req.filter(x=>x.status==="pendente").length}</b></div><div class="list-card split"><strong>Agendadas</strong><b>${req.filter(x=>x.status==="aceito").length}</b></div><div class="list-card split"><strong>Orçamentos</strong><b>${orc.length}</b></div><div class="list-card split"><strong>Relatórios de manutenção</strong><b>${man.length}</b></div><div class="total-box"><div class="total">${money(orc.reduce((a,b)=>a+Number(b.total||0),0))}</div><div class="muted">Soma dos orçamentos salvos</div></div></div>`;}
 
 let deferredInstallPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;});
