@@ -70,6 +70,7 @@ function montarNota(base) {
     <div class="two-cols"><label>Cliente<input id="notaCliente" list="notaClientes" maxlength="200" required></label>
     <datalist id="notaClientes">${store.get("macro_clientes").map(c=>`<option value="${esc(c.nome)}"></option>`).join("")}</datalist>
     <label>Veículo<input id="notaVeiculo" maxlength="200" required placeholder="Modelo, motor e ano"></label></div>
+    <label>Ano / cor (opcional)<input id="notaAnoCor" maxlength="80" placeholder="Ex.: 2005 / Prata"></label>
     <div class="two-cols"><label>Placa<input id="notaPlaca" maxlength="8"></label><label>Quilometragem (km)<input id="notaKm" type="number" min="0" step="1"></label></div>
     ${disponiveis.length?`<label>Item da tabela da oficina<select id="notaTabela"><option value="">Selecione</option>${opcoesDosItens(disponiveis)}</select></label>
     <button type="button" class="secondary-btn" id="incluirTabelaNota">Incluir item da tabela</button>`:""}
@@ -148,7 +149,7 @@ function montarNota(base) {
     if (totais.semCobranca) {erro.textContent="Informe o preço de cada item marcado para cobrar.";return;}
     try {
       const agora=new Date(), nota={id:crypto.randomUUID(),data:agora.toISOString(),cliente,veiculo,
-        placa:normalizePlate($("#notaPlaca").value),km:$("#notaKm").value,obs:$("#notaObs").value.trim(),
+        anoCor:$("#notaAnoCor").value.trim(),placa:normalizePlate($("#notaPlaca").value),km:$("#notaKm").value,obs:$("#notaObs").value.trim(),
         linhas:linhas.map(l=>({...l,nome:l.nome.trim()})),pix:payloadPixNota(totais.cobrar)};
       const notas=store.get("macro_notas_servico",[]);
       notas.unshift(nota);store.set("macro_notas_servico",notas);
@@ -156,34 +157,4 @@ function montarNota(base) {
     } catch(err) {erro.textContent="Não foi possível concluir a nota. "+err.message;}
   };
   desenharLinhas();
-}
-
-function verNota(nota) {
-  if (getSession()?.role!=="admin") return renderHome();
-  moduleTitle.textContent="Nota de serviço";moduleSubtitle.textContent=nota.cliente;
-  $("#backBtn").onclick=()=>showModule("historico");
-  const t=totaisNota(nota.linhas), data=new Date(nota.data).toLocaleDateString("pt-BR");
-  moduleContent.innerHTML=`<article class="nota-folha" id="notaEmitida">
-    <header><b>MACROSERVICE</b><span>Inteligência Automotiva · Juruti, PA</span>
-    <h2>Nota de serviço</h2><span>NS ${esc(nota.id.slice(0,8).toUpperCase())} · ${esc(data)}</span></header>
-    <p><strong>${esc(nota.cliente)}</strong><br>${esc(nota.veiculo)}${nota.placa?" · "+esc(nota.placa):""}${nota.km?" · "+esc(Number(nota.km).toLocaleString("pt-BR"))+" km":""}</p>
-    ${["Serviço","Peça"].map(tipo=>{
-      const itens=nota.linhas.filter(l=>l.tipo===tipo);
-      if (!itens.length) return "";
-      return `<section><h3>${tipo==="Peça"?"Peças e materiais":"Serviços realizados"}</h3>${itens.map(l=>`<div class="nota-item"><div><b>${esc(l.nome)}</b>
-        <small>${quantidadePreco(l.qtd)} ${esc(l.unidade||"")} × ${l.centavos===null?"sem valor informado":money(l.centavos/100)} · ${situacoesNota[l.situacao]}</small></div>
-        <strong>${l.centavos===null?"A informar":money(Math.round(l.qtd*l.centavos)/100)}</strong></div>`).join("")}</section>`;
-    }).join("")}${resumoNota(t)}
-    ${nota.obs?`<section><h3>Observações e diagnóstico</h3><p class="nota-obs">${esc(nota.obs)}</p></section>`:""}
-    ${nota.pix?`<section class="nota-pix">${imagemPixNota(nota.pix)}<div><h3>Pagamento via Pix</h3>
-      <b>${money(t.cobrar/100)}</b><p>Chave CNPJ<br>69.940.143/0001-80</p></div></section>`:""}</article>
-    <div class="actions nota-acoes"><button class="primary-btn" id="imprimirNota">Imprimir / Salvar PDF</button>
-    ${nota.pix?'<button class="secondary-btn" id="copiarPixNota">Copiar Pix</button>':""}</div>
-    <div id="retornoNota" role="status"></div>`;
-  $("#imprimirNota").onclick=()=>window.print();
-  if (nota.pix) $("#copiarPixNota").onclick=async()=>{
-    const retorno=$("#retornoNota");
-    try {await navigator.clipboard.writeText(nota.pix); retorno.textContent="Pix copiado.";}
-    catch {retorno.innerHTML='<label>Selecione e copie o código Pix<textarea readonly></textarea></label>';const campo=retorno.querySelector("textarea");campo.value=nota.pix;campo.focus();campo.select();}
-  };
 }

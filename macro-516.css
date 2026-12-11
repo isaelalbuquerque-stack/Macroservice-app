@@ -1,0 +1,49 @@
+.pec-editor{border:1px solid #315470;border-radius:12px;padding:12px;margin-bottom:16px;scroll-margin-top:90px}
+.pec-editor summary{cursor:pointer;color:#ffad62;font-weight:700}.pec-editor[open] summary{margin-bottom:14px}
+.pec-foto{min-width:0;margin:0;border:1px dashed #46708c;padding:10px;border-radius:10px}.pec-foto legend{font-weight:700}
+.pec-foto img{width:100%;height:145px;object-fit:contain;background:#071827;border-radius:7px}
+.pec-picker{position:relative;text-align:center;cursor:pointer}.pec-picker input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pec-picker:focus-within{outline:2px solid #ffad62}
+#pecAviso:empty{display:none}#pecAviso,#pecContagem{font-size:.85rem;margin:7px 0}
+.pec-card{display:flex;align-items:flex-start;gap:12px;overflow-wrap:anywhere}.pec-mini{width:76px;height:76px;object-fit:contain;background:#fff;border-radius:8px}
+.pec-dados{flex:1;min-width:0}.pec-dados small,.pec-dados b{display:block}.pec-dados small{color:#b3c6d3}.pec-dados b{color:#ffb674;margin-top:5px}
+.pec-dados p{white-space:pre-wrap;margin:5px 0}.pec-dados button{margin-top:4px;padding-left:0}
+#pecMais{margin-top:10px}.pec-foto [hidden],.pec-card [hidden],#pecMais[hidden]{display:none}
+.macro-doc{background:#fff;color:#122849;font:14px/1.36 Arial,sans-serif;border-radius:8px;overflow:hidden;overflow-wrap:anywhere}
+.doc-cabecalho{display:block;width:100%;height:auto}.doc-miolo{padding:0 4.4% 3%}
+.doc-titulo{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 0 7px;border-bottom:1px solid #bccada}
+.doc-titulo h2{margin:0;font-size:1.65em;line-height:1.1;color:#112744}
+.doc-titulo>div{display:grid;gap:2px;text-align:right;font-size:.76em;color:#3e5876}
+.doc-ident{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:12px 0 14px}
+.doc-ident dt{font-size:.67em;font-weight:bold;color:#45617c;text-transform:uppercase;letter-spacing:.025em}
+.doc-ident dd{margin:2px 0 0;font-weight:700}
+.doc-tabela{width:100%;border-collapse:collapse;margin:14px 0;font-size:.92em}
+.doc-tabela th{text-align:left;background:#112747;color:white;padding:5px 8px;font-size:.92em}
+.doc-tabela th:last-child,.doc-tabela td:last-child{text-align:right;width:27%}
+.doc-tabela td{vertical-align:top;padding:6px 8px;border-bottom:1px solid #e1e6ea}
+.doc-tabela td:last-child{font-weight:bold}.doc-tabela small{display:block;color:#4d647b;line-height:1.3}
+.doc-tabela tbody tr:nth-child(even){background:#f1f5f8}
+.doc-resumo>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 8px;font-size:.9em}
+.doc-resumo b{white-space:nowrap}.doc-resumo .doc-total{margin:8px 0;background:#112747;color:white;border-left:5px solid #ff941e;padding:9px 10px;align-items:center}
+.doc-total strong{text-transform:uppercase;font-size:.9em}.doc-total b{font-size:1.5em}
+.doc-pix{display:flex;align-items:center;justify-content:space-between;gap:12px}.doc-pix h3,.doc-obs h3{font-size:1.04em;color:#112747;margin:7px 0 4px}
+.doc-pix p,.doc-obs p{margin:3px 0;font-size:.94em}.doc-obs p{white-space:pre-wrap}
+.doc-pix .nota-qr{width:min(32%,130px);height:auto}
+.doc-rodape{background:#112747;border-left:5px solid #ff941e;color:white;display:flex;justify-content:space-between;gap:8px;padding:6px 4.4%;font-size:.7em}
+.doc-acoes{margin-top:14px}
+@media(max-width:420px){.macro-doc{font-size:12px}.doc-titulo h2{font-size:1.48em}.doc-ident{gap:7px}.doc-tabela td,.doc-tabela th{padding:5px}.doc-tabela td:last-child,.doc-tabela th:last-child{width:29%}}
+@media print{
+  @page{size:A4;margin:9mm}
+  html:has(#moduleView.active .macro-doc),body:has(#moduleView.active .macro-doc),body:has(#moduleView.active .macro-doc) :is(#app,.main-content,#moduleView,#moduleContent){
+    display:block!important;min-height:0!important;height:auto!important;max-width:none!important;width:auto!important;border:none!important;background:white!important;color:#112747!important;padding:0!important;margin:0!important;box-shadow:none!important;overflow:visible!important}
+  body:has(#moduleView.active .macro-doc) :is(.topbar,.footer,.module-header,.doc-acoes,#retornoDocumento,#homeView,#authView){display:none!important}
+  .macro-doc{font:10pt/1.3 Arial,sans-serif;border-radius:0;overflow:visible;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .doc-miolo{padding-bottom:3mm}.doc-titulo{padding:3mm 0 2mm}.doc-ident{grid-template-columns:1fr 1.45fr 1fr;gap:2.5mm 6mm}
+  .doc-tabela{margin:3mm 0}.doc-tabela thead{display:table-header-group}.doc-tabela tr,.doc-resumo,.doc-pix,.doc-ident,.doc-titulo,.doc-rodape{break-inside:avoid}
+  .doc-tabela td{padding:1.4mm 2.5mm}.doc-pix .nota-qr{width:32mm}.doc-obs h3{break-after:avoid}
+}
+
+@media print {
+  .macro-doc{display:flex;flex-direction:column;min-height:277mm}
+  .doc-cabecalho,.doc-rodape{flex:none}.doc-rodape{margin-top:auto}
+}
